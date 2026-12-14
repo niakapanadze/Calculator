@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Calc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "JetBrains Mono", monospace;
+
+      --bg-canvas: #f4f1ea;
+      --bg-glow-1: rgba(44, 94, 79, 0.07);
+      --bg-glow-2: rgba(166, 124, 82, 0.08);
+      --bg-surface: #fbfaf7;
+      --bg-card: #ffffff;
+      --bg-key: #f6f4ef;
+      --bg-key-hover: #ece8df;
+      --bg-op: #efe9de;
+      --bg-op-hover: #e5ddd0;
+      --bg-util: #e8ece8;
+      --bg-util-hover: #dce3dc;
+      --bg-sci: #eceae2;
+      --bg-sci-hover: #e1ded3;
+      --accent: #2c5e4f;
+      --accent-hover: #234c40;
+      --accent-soft: rgba(44, 94, 79, 0.12);
+      --text-main: #1d211f;
+      --text-muted: #6b726e;
+      --text-op: #3d352a;
+      --text-util: #28382e;
+      --text-sci: #36413b;
+      --border: #e3dfd5;
+      --border-hover: #d5cfc2;
+      --danger: #b43b3b;
+      --shadow-main: 0 20px 50px rgba(29, 33, 31, 0.08), 0 4px 12px rgba(29, 33, 31, 0.04);
+      --shadow-key: 0 1px 2px rgba(29, 33, 31, 0.05);
+      --shadow-menu: 0 14px 32px rgba(29, 33, 31, 0.14);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #141716;
+      --bg-glow-1: rgba(77, 148, 124, 0.1);
+      --bg-glow-2: rgba(166, 124, 82, 0.07);
+      --bg-surface: #1b1f1e;
+      --bg-card: #131615;
+      --bg-key: #232826;
+      --bg-key-hover: #2c3230;
+      --bg-op: #2b2722;
+      --bg-op-hover: #363029;
+      --bg-util: #222b27;
+      --bg-util-hover: #2a3631;
+      --bg-sci: #212625;
+      --bg-sci-hover: #2b3130;
+      --accent: #4d947c;
+      --accent-hover: #5ca88e;
+      --accent-soft: rgba(77, 148, 124, 0.16);
+      --text-main: #eef1ef;
+      --text-muted: #939c97;
+      --text-op: #e3d5c3;
+      --text-util: #c4d6cd;
+      --text-sci: #c7d1cc;
+      --border: #2c3230;
+      --border-hover: #3c4441;
+      --danger: #e06c6c;
+      --shadow-main: 0 24px 60px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.25);
+      --shadow-key: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-menu: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-font="atelier"] {
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "JetBrains Mono", monospace;
+    }
+
+    [data-font="terminal"] {
+      --font-ui: "IBM Plex Mono", monospace;
+      --font-display: "IBM Plex Mono", monospace;
+    }
+
+    [data-font="editorial"] {
+      --font-ui: "Newsreader", Georgia, serif;
+      --font-display: "Newsreader", Georgia, serif;
+    }
+
+    [data-font="soft"] {
+      --font-ui: "Plus Jakarta Sans", sans-serif;
+      --font-display: "Space Mono", monospace;
+    }
+
+    [data-font="studio"] {
+      --font-ui: "DM Sans", sans-serif;
+      --font-display: "Fira Code", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(circle at 15% 15%, var(--bg-glow-1), transparent 45%),
+        radial-gradient(circle at 85% 80%, var(--bg-glow-2), transparent 45%),
+        var(--bg-canvas);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: minmax(320px, 410px) minmax(240px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-main);
+      overflow: visible;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .calc-panel {
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--bg-key);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-key-hover);
+      border-color: var(--border-hover);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pill-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .popover-wrap {
+      position: relative;
+    }
+
+    .popover-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow-menu);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .popover-menu.open {
+      display: flex;
+    }
+
+    .font-menu {
+      width: 215px;
+      padding: 6px;
+      gap: 3px;
+    }
+
+    .color-menu {
+      width: 220px;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    .keys-menu {
+      width: 256px;
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .menu-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .shortcut-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .shortcut-desc {
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .shortcut-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    kbd.keycap {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-key);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 2px 6px;
+      line-height: 1.2;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--text-main);
+      box-shadow: 0 0 0 2px var(--bg-surface) inset;
+    }
+
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-color-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .custom-color-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .custom-color-hex {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    input[type="color"].color-picker-input {
+      width: 34px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .font-option {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .font-option:hover {
+      background: var(--bg-key);
+    }
+
+    .font-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .font-option-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .font-option-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .font-option-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .font-option-check {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .font-option.selected .font-option-check {
+      opacity: 1;
+    }
+
+    .screen {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px 16px;
+      margin-bottom: 14px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .screen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+      margin-bottom: 6px;
+    }
+
+    .expression-line {
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: left;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-key);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-key-hover);
+      color: var(--text-main);
+      border-color: var(--border-hover);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .copy-btn svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .result-line {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text-main);
+      text-align: right;
+      word-break: break-all;
+      transition: color 0.15s ease;
+    }
+
+    .result-line.error {
+      font-size: 20px;
+      color: var(--danger);
+    }
+
+    .sci-strip {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sci-strip.open {
+      display: grid;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button.key {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-key);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 500;
+      height: 56px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-key);
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      user-select: none;
+    }
+
+    button.key.sci-key {
+      height: 42px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 11px;
+      background: var(--bg-sci);
+      color: var(--text-sci);
+    }
+
+    button.key.sci-key:hover,
+    button.key.sci-key.key-active {
+      background: var(--bg-sci-hover);
+      border-color: var(--border-hover);
+    }
+
+    button.key:hover,
+    button.key.key-active {
+      background: var(--bg-key-hover);
+      border-color: var(--border-hover);
+    }
+
+    button.key:active,
+    button.key.key-pressed {
+      transform: scale(0.96);
+    }
+
+    button.key.op {
+      background: var(--bg-op);
+      color: var(--text-op);
+      font-weight: 600;
+    }
+
+    button.key.op:hover,
+    button.key.op.key-active {
+      background: var(--bg-op-hover);
+    }
+
+    button.key.util {
+      background: var(--bg-util);
+      color: var(--text-util);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    button.key.util:hover,
+    button.key.util.key-active {
+      background: var(--bg-util-hover);
+    }
+
+    button.key.equals {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 20px;
+    }
+
+    button.key.equals:hover,
+    button.key.equals.key-active {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.key.span-two {
+      grid-column: span 2;
+    }
+
+    .history-panel {
+      padding: 20px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .history-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .clear-history-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .clear-history-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .history-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease, background-color 0.25s ease;
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .history-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-expr {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      word-break: break-all;
+    }
+
+    .history-res {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .history-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-key);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .history-copy-btn:hover {
+      background: var(--bg-key-hover);
+      color: var(--text-main);
+    }
+
+    .history-copy-btn.copied {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="panel calc-panel" aria-label="Calculator">
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>ATELIER CALC</span>
+        </div>
+        <div class="top-controls">
+          <div class="popover-wrap" id="keysPickerWrap">
+            <button type="button" id="keysToggle" class="pill-btn" aria-haspopup="true" aria-expanded="false" aria-label="Keyboard shortcuts">
+              <span>Keys</span>
+            </button>
+            <div id="keysMenu" class="popover-menu keys-menu" role="dialog" aria-label="Keyboard shortcuts">
+              <span class="menu-label">KEYBOARD SHORTCUTS</span>
+              <ul class="shortcut-list">
+                <li class="shortcut-row">
+                  <span class="shortcut-desc">Digits &amp; dot</span>
+                  <span class="shortcut-keys"><kbd class="keycap">0</kbd>–<kbd class="keycap">9</kbd><kbd class="keycap">.</kbd></span>
+                </li>
+                <li class="shortcut-row">
+                  <span class="shortcut-desc">Operators</span>
+                  <span class="shortcut-keys"><kbd class="keycap">+</kbd><kbd class="keycap">-</kbd><kbd class="keycap">*</kbd><kbd class="keycap">/</kbd></span>
+                </li>
+                <li class="shortcut-row">
+                  <span class="shortcut-desc">Exponent</span>
+                  <span class="shortcut-keys"><kbd class="keycap">^</kbd></span>
+                </li>
+                <li class="shortcut-row">
+                  <span class="shortcut-desc">Calculate</span>
+                  <span class="shortcut-keys"><kbd class="keycap">Enter</kbd><kbd class="keycap">=</kbd></span>
+                </li>
+                <li class="shortcut-row">
+                  <span class="shortcut-desc">Delete last</span>
+                  <span class="shortcut-keys"><kbd class="keycap">Backspace</kbd></span>
+                </li>
+                <li class="shortcut-row">
+                  <span class="shortcut-desc">Clear all</span>
+                  <span class="shortcut-keys"><kbd class="keycap">Esc</kbd><kbd class="keycap">C</kbd></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="popover-wrap" id="colorPickerWrap">
+            <button type="button" id="colorToggle" class="pill-btn" aria-haspopup="true" aria-expanded="false" aria-label="Choose accent color">
+              <span class="brand-dot" id="colorBtnDot"></span>
+              <span>Color</span>
+            </button>
+            <div id="colorMenu" class="popover-menu color-menu" role="dialog" aria-label="Accent colors">
+              <span class="menu-label">PRESET SWATCHES</span>
+              <div class="swatch-grid">
+                <button type="button" class="swatch-btn" data-swatch="#2c5e4f" style="background: #2c5e4f;" title="Forest Sage" aria-label="Forest Sage"></button>
+                <button type="button" class="swatch-btn" data-swatch="#b55d3d" style="background: #b55d3d;" title="Terracotta" aria-label="Terracotta"></button>
+                <button type="button" class="swatch-btn" data-swatch="#3b6998" style="background: #3b6998;" title="Slate Blue" aria-label="Slate Blue"></button>
+                <button type="button" class="swatch-btn" data-swatch="#7a4e7d" style="background: #7a4e7d;" title="Muted Plum" aria-label="Muted Plum"></button>
+              </div>
+              <div class="custom-color-row">
+                <div class="custom-color-text">
+                  <span class="custom-color-title">Custom color</span>
+                  <span class="custom-color-hex" id="customColorHex">#2C5E4F</span>
+                </div>
+                <input type="color" id="customColorInput" class="color-picker-input" value="#2c5e4f" aria-label="Pick custom accent color" />
+              </div>
+            </div>
+          </div>
+
+          <div class="popover-wrap" id="fontPicker">
+            <button type="button" id="fontToggle" class="pill-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose font">
+              <span id="fontToggleLabel">Font</span>
+              <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="fontMenu" class="popover-menu font-menu" role="listbox" aria-label="Font styles">
+              <button type="button" class="font-option" role="option" data-font-choice="atelier" style="font-family: 'Inter', sans-serif;">
+                <span class="font-option-info">
+                  <span class="font-option-name">Atelier (Default)</span>
+                  <span class="font-option-sub">Inter + JetBrains Mono</span>
+                </span>
+                <svg class="font-option-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <button type="button" class="font-option" role="option" data-font-choice="terminal" style="font-family: 'IBM Plex Mono', monospace;">
+                <span class="font-option-info">
+                  <span class="font-option-name">Terminal</span>
+                  <span class="font-option-sub">IBM Plex Mono</span>
+                </span>
+                <svg class="font-option-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <button type="button" class="font-option" role="option" data-font-choice="editorial" style="font-family: 'Newsreader', serif;">
+                <span class="font-option-info">
+                  <span class="font-option-name">Editorial</span>
+                  <span class="font-option-sub">Newsreader Serif</span>
+                </span>
+                <svg class="font-option-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <button type="button" class="font-option" role="option" data-font-choice="soft" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+                <span class="font-option-info">
+                  <span class="font-option-name">Soft Geometric</span>
+                  <span class="font-option-sub">Jakarta + Space Mono</span>
+                </span>
+                <svg class="font-option-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <button type="button" class="font-option" role="option" data-font-choice="studio" style="font-family: 'DM Sans', sans-serif;">
+                <span class="font-option-info">
+                  <span class="font-option-name">Studio</span>
+                  <span class="font-option-sub">DM Sans + Fira Code</span>
+                </span>
+                <svg class="font-option-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="sciToggle" class="pill-btn" aria-expanded="false" aria-label="Toggle scientific functions">
+            <span>Sci</span>
+          </button>
+          <button type="button" id="themeToggle" class="pill-btn" aria-label="Toggle color theme">
+            <span id="themeIcon"></span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="screen">
+        <div class="screen-top">
+          <div id="expressionDisplay" class="expression-line"></div>
+          <button type="button" id="copyResultBtn" class="copy-btn" title="Copy result">
+            <span id="copyResultIcon"></span>
+            <span id="copyResultLabel">Copy</span>
+          </button>
+        </div>
+        <div id="resultDisplay" class="result-line">0</div>
+      </div>
+
+      <div id="sciStrip" class="sci-strip" aria-label="Scientific functions">
+        <button type="button" class="key sci-key" data-sci="square">x²</button>
+        <button type="button" class="key sci-key" data-value="^">x^y</button>
+        <button type="button" class="key sci-key" data-sci="sqrt">√</button>
+        <button type="button" class="key sci-key" data-value="π">π</button>
+        <button type="button" class="key sci-key" data-value="e">e</button>
+      </div>
+
+      <div class="keypad">
+        <button type="button" class="key util" data-action="clear" data-key="Escape">AC</button>
+        <button type="button" class="key util" data-action="backspace" data-key="Backspace">⌫</button>
+        <button type="button" class="key util" data-value="%">%</button>
+        <button type="button" class="key op" data-value="÷" data-key="/">÷</button>
+
+        <button type="button" class="key" data-value="7">7</button>
+        <button type="button" class="key" data-value="8">8</button>
+        <button type="button" class="key" data-value="9">9</button>
+        <button type="button" class="key op" data-value="×" data-key="*">×</button>
+
+        <button type="button" class="key" data-value="4">4</button>
+        <button type="button" class="key" data-value="5">5</button>
+        <button type="button" class="key" data-value="6">6</button>
+        <button type="button" class="key op" data-value="-">-</button>
+
+        <button type="button" class="key" data-value="1">1</button>
+        <button type="button" class="key" data-value="2">2</button>
+        <button type="button" class="key" data-value="3">3</button>
+        <button type="button" class="key op" data-value="+">+</button>
+
+        <button type="button" class="key util" data-value="(">(</button>
+        <button type="button" class="key util" data-value=")">)</button>
+        <button type="button" class="key" data-value="0">0</button>
+        <button type="button" class="key" data-value=".">.</button>
+
+        <button type="button" class="key equals span-two" data-action="equals" data-key="Enter">=</button>
+        <button type="button" class="key util span-two" data-action="sign">+/−</button>
+      </div>
+    </section>
+
+    <aside class="panel history-panel" aria-label="Calculation History">
+      <div class="history-header">
+        <h2 class="history-title">History</h2>
+        <button type="button" id="clearHistoryBtn" class="clear-history-btn">Clear</button>
+      </div>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No calculations yet. Click any item to reuse its result.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <script>
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIconEl = document.getElementById("themeIcon");
+    const themeLabelEl = document.getElementById("themeLabel");
+    const sciToggleBtn = document.getElementById("sciToggle");
+    const sciStripEl = document.getElementById("sciStrip");
+
+    const keysPickerWrap = document.getElementById("keysPickerWrap");
+    const keysToggleBtn = document.getElementById("keysToggle");
+    const keysMenuEl = document.getElementById("keysMenu");
+
+    const colorPickerWrap = document.getElementById("colorPickerWrap");
+    const colorToggleBtn = document.getElementById("colorToggle");
+    const colorMenuEl = document.getElementById("colorMenu");
+    const swatchBtns = document.querySelectorAll(".swatch-btn");
+    const customColorInput = document.getElementById("customColorInput");
+    const customColorHexEl = document.getElementById("customColorHex");
+
+    const fontPickerEl = document.getElementById("fontPicker");
+    const fontToggleBtn = document.getElementById("fontToggle");
+    const fontMenuEl = document.getElementById("fontMenu");
+    const fontOptions = document.querySelectorAll(".font-option");
+
+    const sunSvg = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const moonSvg = `<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+    const copySvg = `<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+    function closeAllPopovers(except = null) {
+      if (except !== "keys") {
+        keysMenuEl.classList.remove("open");
+        keysToggleBtn.classList.remove("active");
+        keysToggleBtn.setAttribute("aria-expanded", "false");
+      }
+      if (except !== "color") {
+        colorMenuEl.classList.remove("open");
+        colorToggleBtn.classList.remove("active");
+        colorToggleBtn.setAttribute("aria-expanded", "false");
+      }
+      if (except !== "font") {
+        fontMenuEl.classList.remove("open");
+        fontToggleBtn.classList.remove("active");
+        fontToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    function setKeysMenuOpen(open) {
+      closeAllPopovers(open ? "keys" : null);
+      keysMenuEl.classList.toggle("open", open);
+      keysToggleBtn.classList.toggle("active", open);
+      keysToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    keysToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setKeysMenuOpen(!keysMenuEl.classList.contains("open"));
+    });
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      if (clean.length !== 6) return { r: 44, g: 94, b: 79 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16),
+      };
+    }
+
+    function adjustHex(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const clamp = (n) => Math.max(0, Math.min(255, Math.round(n + amount)));
+      const toHex = (n) => clamp(n).toString(16).padStart(2, "0");
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function applyAccentColor(hex) {
+      const validHex = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toLowerCase() : "#2c5e4f";
+      const { r, g, b } = hexToRgb(validHex);
+      const rootStyle = document.documentElement.style;
+      const hoverHex = adjustHex(validHex, -16);
+
+      rootStyle.setProperty("--accent", validHex);
+      rootStyle.setProperty("--accent-hover", hoverHex);
+      rootStyle.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.14)`);
+      localStorage.setItem("atelier-calc-accent", validHex);
+
+      customColorInput.value = validHex;
+      customColorHexEl.textContent = validHex.toUpperCase();
+
+      swatchBtns.forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.swatch.toLowerCase() === validHex);
+      });
+    }
+
+    function setColorMenuOpen(open) {
+      closeAllPopovers(open ? "color" : null);
+      colorMenuEl.classList.toggle("open", open);
+      colorToggleBtn.classList.toggle("active", open);
+      colorToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    applyAccentColor(localStorage.getItem("atelier-calc-accent") || "#2c5e4f");
+
+    colorToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setColorMenuOpen(!colorMenuEl.classList.contains("open"));
+    });
+
+    swatchBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyAccentColor(btn.dataset.swatch);
+      });
+    });
+
+    customColorInput.addEventListener("input", (e) => {
+      applyAccentColor(e.target.value);
+    });
+
+    function applyFont(fontKey) {
+      const validFonts = ["atelier", "terminal", "editorial", "soft", "studio"];
+      const chosen = validFonts.includes(fontKey) ? fontKey : "atelier";
+      document.documentElement.setAttribute("data-font", chosen);
+      localStorage.setItem("atelier-calc-font", chosen);
+
+      fontOptions.forEach((opt) => {
+        const isSelected = opt.dataset.fontChoice === chosen;
+        opt.classList.toggle("selected", isSelected);
+        opt.setAttribute("aria-selected", String(isSelected));
+      });
+    }
+
+    function setFontMenuOpen(open) {
+      closeAllPopovers(open ? "font" : null);
+      fontMenuEl.classList.toggle("open", open);
+      fontToggleBtn.classList.toggle("active", open);
+      fontToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    applyFont(localStorage.getItem("atelier-calc-font") || "atelier");
+
+    fontToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setFontMenuOpen(!fontMenuEl.classList.contains("open"));
+    });
+
+    fontOptions.forEach((opt) => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyFont(opt.dataset.fontChoice);
+        setFontMenuOpen(false);
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!fontPickerEl.contains(e.target) && !colorPickerWrap.contains(e.target) && !keysPickerWrap.contains(e.target)) {
+        closeAllPopovers(null);
+      }
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("atelier-calc-theme", theme);
+      if (theme === "dark") {
+        themeIconEl.innerHTML = sunSvg;
+        themeLabelEl.textContent = "Light";
+      } else {
+        themeIconEl.innerHTML = moonSvg;
+        themeLabelEl.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("atelier-calc-theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    sciToggleBtn.addEventListener("click", () => {
+      const isOpen = sciStripEl.classList.toggle("open");
+      sciToggleBtn.classList.toggle("active", isOpen);
+      sciToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    const exprEl = document.getElementById("expressionDisplay");
+    const resultEl = document.getElementById("resultDisplay");
+    const copyResultBtn = document.getElementById("copyResultBtn");
+    const copyResultIcon = document.getElementById("copyResultIcon");
+    const copyResultLabel = document.getElementById("copyResultLabel");
+    const historyListEl = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    copyResultIcon.innerHTML = copySvg;
+
+    let expr = "";
+    let justEvaluated = false;
+    let history = [];
+    let copyResetTimer = null;
+
+    async function writeClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(helper);
+      return ok;
+    }
+
+    copyResultBtn.addEventListener("click", async () => {
+      if (resultEl.classList.contains("error")) return;
+      const rawValue = resultEl.textContent.replace(/,/g, "");
+      try {
+        const copied = await writeClipboard(rawValue);
+        if (!copied) return;
+        copyResultBtn.classList.add("copied");
+        copyResultIcon.innerHTML = checkSvg;
+        copyResultLabel.textContent = "Copied";
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          copyResultBtn.classList.remove("copied");
+          copyResultIcon.innerHTML = copySvg;
+          copyResultLabel.textContent = "Copy";
+        }, 1400);
+      } catch (err) {
+        // Ignore clipboard permission errors silently
+      }
+    });
+
+    function getCsrfToken() {
+      const name = "csrftoken=";
+      const parts = document.cookie.split(";");
+      for (let part of parts) {
+        part = part.trim();
+        if (part.startsWith(name)) {
+          return decodeURIComponent(part.slice(name.length));
+        }
+      }
+      return "";
+    }
+
+    function setError(message) {
+      resultEl.textContent = message;
+      resultEl.classList.add("error");
+    }
+
+    function clearError() {
+      resultEl.classList.remove("error");
+    }
+
+    function updateScreen() {
+      clearError();
+      exprEl.textContent = expr;
+      resultEl.textContent = expr ? expr : "0";
+    }
+
+    function renderHistory() {
+      if (history.length === 0) {
+        historyListEl.innerHTML = '<li class="history-empty">No calculations yet. Click any item to reuse its result.</li>';
+        return;
+      }
+
+      historyListEl.innerHTML = "";
+      history.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "history-item";
+        li.innerHTML = `
+          <div class="history-content">
+            <div class="history-expr">${item.expression}</div>
+            <div class="history-res">= ${item.result}</div>
+          </div>
+          <button type="button" class="history-copy-btn" title="Copy result">Copy</button>
+        `;
+
+        const itemCopyBtn = li.querySelector(".history-copy-btn");
+        itemCopyBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const cleanVal = item.result.replace(/,/g, "");
+          try {
+            const copied = await writeClipboard(cleanVal);
+            if (!copied) return;
+            itemCopyBtn.textContent = "Copied";
+            itemCopyBtn.classList.add("copied");
+            setTimeout(() => {
+              itemCopyBtn.textContent = "Copy";
+              itemCopyBtn.classList.remove("copied");
+            }, 1200);
+          } catch (err) {
+            // Ignore clipboard permission errors silently
+          }
+        });
+
+        li.addEventListener("click", () => {
+          const cleanVal = item.result.replace(/,/g, "");
+          expr = cleanVal;
+          justEvaluated = false;
+          updateScreen();
+        });
+        historyListEl.appendChild(li);
+      });
+    }
+
+    function appendValue(val) {
+      const isOperator = ["+", "-", "×", "÷", "%", "^"].includes(val);
+      const isConstant = ["π", "e"].includes(val);
+
+      if (justEvaluated) {
+        if (isOperator) {
+          const currentResult = resultEl.textContent.replace(/,/g, "");
+          expr = currentResult + val;
+        } else {
+          expr = val;
+        }
+        justEvaluated = false;
+        updateScreen();
+        return;
+      }
+
+      if (isConstant && expr && /[0-9\)\πe]$/.test(expr)) {
+        expr += "×" + val;
+        updateScreen();
+        return;
+      }
+
+      if (isOperator) {
+        if (!expr && val !== "-") return;
+        const lastChar = expr.slice(-1);
+        if (["+", "-", "×", "÷", "^"].includes(lastChar)) {
+          expr = expr.slice(0, -1) + val;
+          updateScreen();
+          return;
+        }
+      }
+
+      if (val === ".") {
+        const tokens = expr.split(/[\+\-\×\÷\^\(\)\%]/);
+        const currentToken = tokens[tokens.length - 1] || "";
+        if (currentToken.includes(".")) return;
+        if (!currentToken) expr += "0";
+      }
+
+      expr += val;
+      updateScreen();
+    }
+
+    function applyScientific(fnName) {
+      if (fnName === "square") {
+        if (justEvaluated && !resultEl.classList.contains("error")) {
+          const base = resultEl.textContent.replace(/,/g, "");
+          expr = `(${base})^2`;
+          justEvaluated = false;
+          updateScreen();
+          return;
+        }
+        if (!expr) return;
+        const match = expr.match(/(\d+\.?\d*|π|e|\))$/);
+        if (!match) return;
+        const token = match[1];
+        if (token === ")") {
+          expr = `(${expr})^2`;
+        } else {
+          const startIdx = match.index;
+          expr = expr.slice(0, startIdx) + `${token}^2`;
+        }
+        updateScreen();
+        return;
+      }
+
+      if (fnName === "sqrt") {
+        if (justEvaluated) {
+          expr = "√(";
+          justEvaluated = false;
+          updateScreen();
+          return;
+        }
+        if (expr && /[0-9\)\πe]$/.test(expr)) {
+          expr += "×√(";
+        } else {
+          expr += "√(";
+        }
+        updateScreen();
+      }
+    }
+
+    function clearAll() {
+      expr = "";
+      justEvaluated = false;
+      updateScreen();
+    }
+
+    function backspace() {
+      if (justEvaluated) {
+        clearAll();
+        return;
+      }
+      if (expr.endsWith("√(")) {
+        expr = expr.slice(0, -2);
+      } else {
+        expr = expr.slice(0, -1);
+      }
+      updateScreen();
+    }
+
+    function toggleSign() {
+      if (!expr) return;
+      const match = expr.match(/(-?\d+\.?\d*)$/);
+      if (!match) return;
+      const numStr = match[1];
+      const startIdx = match.index;
+      const toggled = numStr.startsWith("-") ? numStr.slice(1) : "-" + numStr;
+      expr = expr.slice(0, startIdx) + toggled;
+      updateScreen();
+    }
+
+    async function evaluateCurrent() {
+      if (!expr.trim()) return;
+      const expressionToSend = expr;
+
+      try {
+        const response = await fetch("{% url 'api:evaluate' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: JSON.stringify({ expression: expressionToSend }),
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          setError(data.error || "Invalid expression");
+          justEvaluated = true;
+          return;
+        }
+
+        clearError();
+        exprEl.textContent = expressionToSend + " =";
+        resultEl.textContent = data.result;
+        justEvaluated = true;
+
+        history.unshift({ expression: expressionToSend, result: data.result });
+        if (history.length > 25) history.pop();
+        renderHistory();
+      } catch (err) {
+        setError("Connection error");
+      }
+    }
+
+    document.querySelectorAll("button.key").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        const value = btn.dataset.value;
+        const sci = btn.dataset.sci;
+        if (action === "clear") clearAll();
+        else if (action === "backspace") backspace();
+        else if (action === "sign") toggleSign();
+        else if (action === "equals") evaluateCurrent();
+        else if (sci) applyScientific(sci);
+        else if (value) appendValue(value);
+      });
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      history = [];
+      renderHistory();
+    });
+
+    function pulseKeyButton(selector) {
+      const btn = document.querySelector(selector);
+      if (!btn) return;
+      btn.classList.add("key-pressed");
+      setTimeout(() => btn.classList.remove("key-pressed"), 110);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === "Escape") {
+        if (keysMenuEl.classList.contains("open") || colorMenuEl.classList.contains("open") || fontMenuEl.classList.contains("open")) {
+          closeAllPopovers(null);
+          return;
+        }
+      }
+
+      if (e.key >= "0" && e.key <= "9") {
+        pulseKeyButton(`button.key[data-value="${e.key}"]`);
+        appendValue(e.key);
+      } else if (e.key === ".") {
+        pulseKeyButton('button.key[data-value="."]');
+        appendValue(".");
+      } else if (["+", "-", "(", ")", "%", "^"].includes(e.key)) {
+        pulseKeyButton(`button.key[data-value="${e.key}"]`);
+        appendValue(e.key);
+      } else if (e.key === "*" || e.key.toLowerCase() === "x") {
+        pulseKeyButton('button.key[data-value="×"]');
+        appendValue("×");
+      } else if (e.key === "/") {
+        e.preventDefault();
+        pulseKeyButton('button.key[data-value="÷"]');
+        appendValue("÷");
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        pulseKeyButton('button.key[data-action="equals"]');
+        evaluateCurrent();
+      } else if (e.key === "Backspace") {
+        pulseKeyButton('button.key[data-action="backspace"]');
+        backspace();
+      } else if (e.key === "Escape" || e.key.toLowerCase() === "c") {
+        pulseKeyButton('button.key[data-action="clear"]');
+        clearAll();
+      }
+    });
+  </script>
+</body>
+</html>
